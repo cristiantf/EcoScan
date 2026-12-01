@@ -22,6 +22,12 @@ export function puntosSemana(lista: Registro[], hoy = new Date()) {
     .reduce((suma, r) => suma + r.puntos, 0);
 }
 
+/** Cuántas veces la IA sugirió un tipo y cuántas coincidió con lo que eligió el usuario. */
+export function precisionIa(lista: Registro[]) {
+  const sugeridas = lista.filter((r) => r.iaTipoId);
+  return { sugeridas: sugeridas.length, aciertos: sugeridas.filter((r) => r.iaTipoId === r.tipoId).length };
+}
+
 /** Cantidad de residuos registrados por cada tipo: { plastico: 3, vidrio: 1, ... } */
 export function conteoPorTipo(lista: Registro[]) {
   return lista.reduce<Record<string, number>>((acc, r) => {

@@ -52,6 +52,14 @@
         {
           "locationWhenInUsePermission": "EcoScan usa tu ubicación para mostrar puntos de reciclaje cercanos."
         }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
       ]
     ],
     "experiments": {
