@@ -1,6 +1,6 @@
 # EcoScan ♻️
 
-App móvil multiplataforma (Android e iOS) hecha con **React Native 0.88 + Expo SDK 58 + Expo Router** que ayuda a reciclar correctamente: el usuario fotografía un residuo, elige su tipo, recibe un consejo de reciclaje, gana *eco-puntos* y encuentra en el mapa el punto de reciclaje más cercano.
+App móvil multiplataforma (Android, iOS y web) hecha con **React Native 0.88 + Expo SDK 58 + Expo Router** que ayuda a reciclar correctamente: el usuario fotografía un residuo, **la IA sugiere su tipo**, recibe un consejo de reciclaje, gana *eco-puntos* que se guardan en **su cuenta**, y encuentra en el mapa el punto de reciclaje más cercano, **pudiendo agregar puntos nuevos que ven todos los usuarios**.
 
 ![Logo de EcoScan](assets/logo-preview.png)
 
@@ -8,89 +8,148 @@ App móvil multiplataforma (Android e iOS) hecha con **React Native 0.88 + Expo 
 
 ## Funcionalidades
 
-| Pestaña | Qué hace | Módulos |
+| Pantalla | Qué hace | Tecnología |
 | --- | --- | --- |
-| **Escanear** | Toma la foto, permite elegir el tipo de residuo, muestra contenedor, consejo y eco-puntos, y vibra al guardar | `expo-camera`, `expo-haptics` |
-| **Mapa** | Muestra tu ubicación, los puntos de reciclaje y el más cercano (fórmula de Haversine) | `expo-location`, `react-native-maps` |
-| **Historial** | Lista los registros, total de eco-puntos, nivel, **meta semanal** y **estadísticas por tipo** | `@react-native-async-storage/async-storage` |
+| **Acceso** | Crear cuenta e iniciar sesión. La sesión queda guardada de forma cifrada | API propia + `expo-secure-store` |
+| **Escanear** | Toma la foto, **la IA sugiere el tipo de residuo**, muestra contenedor, consejo y eco-puntos, y vibra al guardar | `expo-camera`, `react-native-fast-tflite`, `expo-haptics` |
+| **Mapa** | Tu ubicación, los puntos de reciclaje compartidos y el más cercano. **Mantén presionado el mapa** (o usa «＋ Punto aquí») para agregar un punto | `expo-location`, `react-native-maps` |
+| **Historial** | Registros guardados en el servidor, total de eco-puntos, nivel, meta semanal, estadísticas por tipo y precisión de la IA | API propia + copia sin conexión en `AsyncStorage` |
 
 ### Mejoras propias implementadas (retos de la guía)
 
-1. **Reto 2 – Nuevo residuo:** se agregaron *Electrónicos* (RAEE) y *Pilas y baterías*, marcados como residuo peligroso con su consejo de manejo.
-2. **Reto 3 – Estadísticas:** en Historial se muestra cuántos residuos se registraron de cada tipo.
-3. **Reto 4 – Metas semanales:** barra de progreso hacia 100 eco-puntos por semana (lunes a domingo).
+1. **Reto 2 – Nuevo residuo:** *Electrónicos* (RAEE) y *Pilas y baterías*, marcados como peligrosos.
+2. **Reto 3 – Estadísticas:** cuántos residuos se registraron de cada tipo.
+3. **Reto 4 – Metas semanales:** barra de progreso hacia 100 eco-puntos por semana.
+4. **Reto 6 – Clasificación automática con IA:** modelo MobileNet (TensorFlow Lite) ejecutado **dentro del celular**, sin internet (ver abajo).
+5. **Cuentas de usuario y servidor propio:** API en Node.js + Express + SQLite con contraseñas cifradas (bcrypt) y tokens JWT.
+6. **Puntos de reciclaje colaborativos:** cualquier usuario agrega puntos; solo quien lo creó puede borrarlo.
 
-Otras mejoras sobre el código base de la guía:
+## Arquitectura
 
-- Si el permiso de cámara se negó de forma permanente, se ofrece el botón **Abrir Ajustes**.
-- Se evita guardar el mismo residuo dos veces por doble toque.
-- Botón para volver a tomar la foto antes de clasificar.
-- Confirmación antes de borrar el historial.
-- Manejo de error si el GPS está apagado o el historial guardado está dañado.
+```text
+┌──────────── App (Expo) ────────────┐        ┌────────── server/ ──────────┐
+│ src/app      pantallas             │  HTTP  │ Express 5                   │
+│ src/lib      api, sesión, IA, ...  │ ─────▶ │  /api/auth      cuentas     │
+│ src/data     residuos, puntos      │  JSON  │  /api/registros progreso    │
+│ assets/modelo  MobileNet .tflite   │ ◀───── │  /api/puntos    mapa        │
+└────────────────────────────────────┘  JWT   │ SQLite (node:sqlite)        │
+                                               └─────────────────────────────┘
+```
 
-## Requisitos
+Las pantallas nunca hablan directo con el hardware ni con el servidor: usan `src/lib` y `src/data`.
 
-- Node.js 22 o superior
-- App **Expo Go** (compatible con SDK 58) en el celular
-- Computadora y celular en la misma red Wi-Fi (o usar `--tunnel`)
+## Cómo ejecutar
 
-## Ejecución
+Necesitas **Node.js 22.13 o superior**, y el celular y la PC en la **misma red Wi-Fi**.
+
+### 1. Servidor (una terminal)
+
+```bash
+cd server
+npm install
+cp .env.example .env      # y cambia JWT_SECRET por una cadena aleatoria
+npm start
+```
+
+Al arrancar muestra las direcciones de la red, p. ej. `En tu red: http://192.168.1.14:3000`. La primera vez, **Windows preguntará si permite a Node.js en redes privadas: acepta**, o el celular no podrá conectarse.
+
+### 2. App (otra terminal)
 
 ```bash
 npm install
-npx expo start          # escanea el QR con Expo Go (Android) o la cámara (iPhone)
-npx expo start --tunnel # si el QR no conecta (redes distintas)
-npx expo start -c       # limpia la caché
+npx expo start -c
 ```
 
-## Verificación del código
+En **Expo Go** la app detecta sola la IP de tu PC y usa el puerto 3000. Si no conecta, define la dirección a mano en un archivo `.env` en la raíz:
 
 ```bash
-npx tsc --noEmit   # tipos
-npx expo lint      # estilo y reglas de React
-npx expo-doctor    # dependencias y configuración
+EXPO_PUBLIC_API_URL=http://192.168.1.14:3000
 ```
 
-## Estructura
+> **IA en Expo Go:** el modelo usa código nativo (`react-native-fast-tflite`), que Expo Go no incluye. En Expo Go y en la web todo funciona menos la sugerencia; para probar la IA instala el APK.
 
-> La plantilla actual de `create-expo-app` (SDK 58) coloca el código dentro de `src/`, por eso las carpetas de la guía (`app/`, `data/`, `lib/`) están en `src/`. Los imports usan el alias `@/` → `src/`.
+### Pruebas del servidor
+
+```bash
+cd server
+npm test     # 5 pruebas: registro/login, privacidad de registros, puntos compartidos, validaciones
+```
+
+## API del servidor
+
+| Método y ruta | Sesión | Qué hace |
+| --- | --- | --- |
+| `POST /api/auth/registro` | — | `{nombre, email, password}` → `{token, usuario}` |
+| `POST /api/auth/login` | — | `{email, password}` → `{token, usuario}` |
+| `GET /api/auth/yo` | ✔ | Datos del usuario conectado |
+| `GET /api/registros` | ✔ | Historial del usuario |
+| `POST /api/registros` | ✔ | `{tipoId, fotoUri, fecha, iaTipoId, iaConfianza}`. **El servidor calcula los eco-puntos** |
+| `DELETE /api/registros` | ✔ | Borra el historial del usuario |
+| `GET /api/puntos` | — | Todos los puntos de reciclaje |
+| `POST /api/puntos` | ✔ | `{nombre, acepta, lat, lng}` |
+| `DELETE /api/puntos/:id` | ✔ | Solo el creador del punto |
+
+La sesión se envía como `Authorization: Bearer <token>`. Las contraseñas se guardan con **bcrypt**, nunca en texto plano.
+
+## Cómo funciona la IA
+
+1. La foto se recorta al centro y se reduce a 224 × 224 píxeles (`expo-image-manipulator`) y se convierte a bytes RGB (`jpeg-js`).
+2. **MobileNet v1** cuantizado ([assets/modelo/](assets/modelo/), 4,3 MB, licencia Apache 2.0) devuelve la probabilidad de 1000 objetos de ImageNet.
+3. [src/data/etiquetas-ia.ts](src/data/etiquetas-ia.ts) asigna 91 de esos objetos a tipos de residuo (*water bottle* → Plástico, *beer bottle* → Vidrio, *banana* → Orgánico, *cellular telephone* → Electrónicos…) y se suman las probabilidades por tipo.
+4. Si el tipo ganador supera el 15 %, se muestra como sugerencia y se pone primero; **el usuario siempre confirma**. Se guarda qué sugirió la IA para medir su precisión en Historial.
+
+**Limitaciones:** MobileNet no fue entrenado con residuos: no reconoce *pilas* ni latas de bebida, y confunde objetos parecidos. Para mejorarlo se puede entrenar un modelo propio (p. ej. con Teachable Machine y el dataset TrashNet), exportarlo a `.tflite`, reemplazar el archivo y la tabla de etiquetas; [src/lib/clasificador.ts](src/lib/clasificador.ts) ya soporta modelos `float32`.
+
+## Estructura
 
 ```text
 EcoScan/
 ├── src/
 │   ├── app/
-│   │   ├── _layout.tsx          # Navegación raíz (Stack)
-│   │   └── (tabs)/
-│   │       ├── _layout.tsx      # Barra de pestañas
-│   │       ├── index.tsx        # Pantalla Escanear
-│   │       ├── mapa.tsx         # Pantalla Mapa
-│   │       └── historial.tsx    # Pantalla Historial
+│   │   ├── _layout.tsx          # Sesión + rutas protegidas (Stack.Protected)
+│   │   ├── acceso.tsx           # Iniciar sesión / crear cuenta
+│   │   └── (tabs)/              # Escanear, Mapa, Historial
+│   ├── components/
+│   │   ├── mapa-puntos.tsx      # Mapa nativo (react-native-maps)
+│   │   ├── mapa-puntos.web.tsx  # Mapa web (OpenStreetMap)
+│   │   └── formulario-punto.tsx # Ventana para crear un punto
 │   ├── data/
 │   │   ├── residuos.ts          # Tipos de residuo y consejos
-│   │   └── puntos.ts            # Puntos de reciclaje + distanciaKm (Haversine)
+│   │   ├── puntos.ts            # API de puntos + distanciaKm (Haversine)
+│   │   └── etiquetas-ia.ts      # Objeto de ImageNet → tipo de residuo
 │   └── lib/
-│       ├── storage.ts           # Guardar y leer el historial (AsyncStorage)
-│       └── estadisticas.ts      # Nivel, meta semanal, conteo por tipo
-├── app.json                     # Configuración y textos de permisos
+│       ├── api.ts               # Cliente HTTP y dirección del servidor
+│       ├── sesion.tsx           # Contexto de sesión (login, registro, salir)
+│       ├── token.ts / .web.ts   # Token en SecureStore / localStorage
+│       ├── storage.ts           # Historial (servidor + copia sin conexión)
+│       ├── clasificador.ts      # IA con TensorFlow Lite (.web.ts: sin IA)
+│       ├── interpretar-ia.ts    # Probabilidades → sugerencia (lógica pura)
+│       ├── estadisticas.ts      # Nivel, meta semanal, conteo, precisión IA
+│       └── confirmar.ts / .web.ts
+├── server/                      # API: Express + SQLite (ver arriba)
+├── assets/modelo/               # mobilenet_v1_quant.tflite
+├── app.json / app.config.js     # Configuración, permisos, clave de Maps
 ├── eas.json                     # Perfiles de compilación EAS
-├── investigacion.md             # Respuestas de la investigación guiada
+├── investigacion.md             # Investigación guiada
 └── BITACORA.md                  # Bitácora de errores
 ```
 
-**Arquitectura en 3 capas:** las pantallas (`src/app`) nunca hablan directo con el hardware; piden los datos a `src/data` y `src/lib`, y estos usan los módulos de Expo.
-
-## Compilar un APK con EAS
+## Compilar el APK con EAS
 
 ```bash
-npm install -g eas-cli
-eas login
-eas build -p android --profile preview
+npx eas-cli@latest build -p android --profile preview
 ```
 
-El perfil `preview` de [eas.json](eas.json) genera un APK instalable. Para el mapa dentro del APK, Android necesita una clave de Google Maps en `app.json` → `android.config.googleMaps.apiKey`.
+- **Clave de Google Maps:** variable `GOOGLE_MAPS_API_KEY` (*sensitive*) en EAS, leída en [app.config.js](app.config.js).
+- **Dirección del servidor:** el APK no tiene Expo Go para adivinar la IP, así que necesita `EXPO_PUBLIC_API_URL` en EAS:
+  ```bash
+  npx eas-cli@latest env:create --name EXPO_PUBLIC_API_URL --value http://192.168.1.14:3000 --environment preview --visibility plaintext
+  ```
+  Si la IP de tu PC cambia (otra red), hay que actualizarla y volver a compilar. Para usarlo desde cualquier red, publica el servidor (p. ej. en Render o Railway) y usa su dirección `https://`.
+- `usesCleartextTraffic` está activado en [app.json](app.json) para permitir `http://` hacia el servidor de la red local; si publicas el servidor con `https://`, puedes desactivarlo.
 
 ## Pendiente antes de entregar
 
-- [ ] Reemplazar los puntos de ejemplo de [src/data/puntos.ts](src/data/puntos.ts) por puntos reales de tu ciudad.
+- [ ] Agregar desde la app puntos de reciclaje reales de tu ciudad (los 3 iniciales son de ejemplo).
 - [ ] Ajustar el campo `contenedor` en [src/data/residuos.ts](src/data/residuos.ts) según la ordenanza de tu cantón.
-- [ ] Capturas de las tres pestañas en el celular y video (máx. 3 min).
+- [ ] Capturas de las pantallas en el celular y video (máx. 3 min).
