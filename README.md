@@ -1,56 +1,92 @@
-# Welcome to your Expo app 👋
+# EcoScan ♻️
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+App móvil multiplataforma (Android e iOS) hecha con **React Native 0.88 + Expo SDK 58 + Expo Router** que ayuda a reciclar correctamente: el usuario fotografía un residuo, elige su tipo, recibe un consejo de reciclaje, gana *eco-puntos* y encuentra en el mapa el punto de reciclaje más cercano.
 
-## Get started
+## Funcionalidades
 
-1. Install dependencies
+| Pestaña | Qué hace | Módulos |
+| --- | --- | --- |
+| **Escanear** | Toma la foto, permite elegir el tipo de residuo, muestra contenedor, consejo y eco-puntos, y vibra al guardar | `expo-camera`, `expo-haptics` |
+| **Mapa** | Muestra tu ubicación, los puntos de reciclaje y el más cercano (fórmula de Haversine) | `expo-location`, `react-native-maps` |
+| **Historial** | Lista los registros, total de eco-puntos, nivel, **meta semanal** y **estadísticas por tipo** | `@react-native-async-storage/async-storage` |
 
-   ```bash
-   npm install
-   ```
+### Mejoras propias implementadas (retos de la guía)
 
-2. Start the app
+1. **Reto 2 – Nuevo residuo:** se agregaron *Electrónicos* (RAEE) y *Pilas y baterías*, marcados como residuo peligroso con su consejo de manejo.
+2. **Reto 3 – Estadísticas:** en Historial se muestra cuántos residuos se registraron de cada tipo.
+3. **Reto 4 – Metas semanales:** barra de progreso hacia 100 eco-puntos por semana (lunes a domingo).
 
-   ```bash
-   npx expo start
-   ```
+Otras mejoras sobre el código base de la guía:
 
-In the output, you'll find options to open the app in a
+- Si el permiso de cámara se negó de forma permanente, se ofrece el botón **Abrir Ajustes**.
+- Se evita guardar el mismo residuo dos veces por doble toque.
+- Botón para volver a tomar la foto antes de clasificar.
+- Confirmación antes de borrar el historial.
+- Manejo de error si el GPS está apagado o el historial guardado está dañado.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Requisitos
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+- Node.js 22 o superior
+- App **Expo Go** (compatible con SDK 58) en el celular
+- Computadora y celular en la misma red Wi-Fi (o usar `--tunnel`)
 
-## Get a fresh project
-
-When you're ready, run:
+## Ejecución
 
 ```bash
-npm run reset-project
+npm install
+npx expo start          # escanea el QR con Expo Go (Android) o la cámara (iPhone)
+npx expo start --tunnel # si el QR no conecta (redes distintas)
+npx expo start -c       # limpia la caché
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Verificación del código
 
-### Other setup steps
+```bash
+npx tsc --noEmit   # tipos
+npx expo lint      # estilo y reglas de React
+npx expo-doctor    # dependencias y configuración
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Estructura
 
-## Learn more
+> La plantilla actual de `create-expo-app` (SDK 58) coloca el código dentro de `src/`, por eso las carpetas de la guía (`app/`, `data/`, `lib/`) están en `src/`. Los imports usan el alias `@/` → `src/`.
 
-To learn more about developing your project with Expo, look at the following resources:
+```text
+EcoScan/
+├── src/
+│   ├── app/
+│   │   ├── _layout.tsx          # Navegación raíz (Stack)
+│   │   └── (tabs)/
+│   │       ├── _layout.tsx      # Barra de pestañas
+│   │       ├── index.tsx        # Pantalla Escanear
+│   │       ├── mapa.tsx         # Pantalla Mapa
+│   │       └── historial.tsx    # Pantalla Historial
+│   ├── data/
+│   │   ├── residuos.ts          # Tipos de residuo y consejos
+│   │   └── puntos.ts            # Puntos de reciclaje + distanciaKm (Haversine)
+│   └── lib/
+│       ├── storage.ts           # Guardar y leer el historial (AsyncStorage)
+│       └── estadisticas.ts      # Nivel, meta semanal, conteo por tipo
+├── app.json                     # Configuración y textos de permisos
+├── eas.json                     # Perfiles de compilación EAS
+├── investigacion.md             # Respuestas de la investigación guiada
+└── BITACORA.md                  # Bitácora de errores
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+**Arquitectura en 3 capas:** las pantallas (`src/app`) nunca hablan directo con el hardware; piden los datos a `src/data` y `src/lib`, y estos usan los módulos de Expo.
 
-## Join the community
+## Compilar un APK con EAS
 
-Join our community of developers creating universal apps.
+```bash
+npm install -g eas-cli
+eas login
+eas build -p android --profile preview
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+El perfil `preview` de [eas.json](eas.json) genera un APK instalable. Para el mapa dentro del APK, Android necesita una clave de Google Maps en `app.json` → `android.config.googleMaps.apiKey`.
+
+## Pendiente antes de entregar
+
+- [ ] Reemplazar los puntos de ejemplo de [src/data/puntos.ts](src/data/puntos.ts) por puntos reales de tu ciudad.
+- [ ] Ajustar el campo `contenedor` en [src/data/residuos.ts](src/data/residuos.ts) según la ordenanza de tu cantón.
+- [ ] Capturas de las tres pestañas en el celular y video (máx. 3 min).
