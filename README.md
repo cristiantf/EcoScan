@@ -2,6 +2,10 @@
 
 App móvil multiplataforma (Android e iOS) hecha con **React Native 0.88 + Expo SDK 58 + Expo Router** que ayuda a reciclar correctamente: el usuario fotografía un residuo, elige su tipo, recibe un consejo de reciclaje, gana *eco-puntos* y encuentra en el mapa el punto de reciclaje más cercano.
 
+![Logo de EcoScan](assets/logo-preview.png)
+
+**Logo:** una hoja (*Eco*) dentro del marco de enfoque de una cámara (*Scan*), sobre un degradado de los verdes de la app. Se genera con `python scripts/generar-logo.py assets/images assets` (requiere Pillow).
+
 ## Funcionalidades
 
 | Pestaña | Qué hace | Módulos |
