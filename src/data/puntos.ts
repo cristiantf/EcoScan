@@ -1,13 +1,31 @@
-// Puntos de reciclaje. Las coordenadas son de EJEMPLO (ciudad de Esmeraldas).
-// Reemplázalas por puntos reales de tu ciudad verificados en campo.
+// Puntos de reciclaje: ahora viven en el servidor (compartidos entre usuarios).
+// Los 3 puntos de ejemplo de Esmeraldas se cargan como iniciales en server/src/db.js.
+import { api } from '@/lib/api';
 
-export type Punto = { id: string; nombre: string; acepta: string; lat: number; lng: number };
+export type Punto = {
+  id: number;
+  nombre: string;
+  acepta: string;
+  lat: number;
+  lng: number;
+  /** id del usuario que lo creó; null en los puntos iniciales. */
+  creadoPor: number | null;
+  creadorNombre: string | null;
+};
 
-export const PUNTOS: Punto[] = [
-  { id: '1', nombre: 'Punto Verde Malecón', acepta: 'Plástico, vidrio, metal', lat: 0.965, lng: -79.653 },
-  { id: '2', nombre: 'Centro de acopio Municipal', acepta: 'Papel, cartón, plástico', lat: 0.959, lng: -79.656 },
-  { id: '3', nombre: 'Ecopunto Instituto', acepta: 'Todos los reciclables', lat: 0.972, lng: -79.649 },
-];
+export async function listarPuntos() {
+  const { puntos } = await api<{ puntos: Punto[] }>('/puntos');
+  return puntos;
+}
+
+export async function crearPunto(datos: { nombre: string; acepta: string; lat: number; lng: number }) {
+  const { punto } = await api<{ punto: Punto }>('/puntos', { metodo: 'POST', cuerpo: datos });
+  return punto;
+}
+
+export async function borrarPunto(id: number) {
+  await api(`/puntos/${id}`, { metodo: 'DELETE' });
+}
 
 /** Distancia en km entre dos coordenadas (fórmula de Haversine). */
 export function distanciaKm(lat1: number, lng1: number, lat2: number, lng2: number) {
