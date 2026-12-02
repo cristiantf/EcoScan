@@ -4,12 +4,12 @@ import { ErrorApi, requiereSesion } from '../auth.js';
 const SELECT = `SELECT p.*, u.nombre AS creador_nombre FROM puntos p LEFT JOIN usuarios u ON u.id = p.creado_por`;
 
 const aJson = (p) => ({
-  id: p.id,
+  id: Number(p.id),
   nombre: p.nombre,
   acepta: p.acepta,
-  lat: p.lat,
-  lng: p.lng,
-  creadoPor: p.creado_por,
+  lat: Number(p.lat),
+  lng: Number(p.lng),
+  creadoPor: p.creado_por === null ? null : Number(p.creado_por),
   creadorNombre: p.creador_nombre ?? null,
 });
 
@@ -18,11 +18,11 @@ export function rutasPuntos(db, secreto) {
   const sesion = requiereSesion(secreto);
 
   // Los puntos son compartidos: todos los usuarios ven todos.
-  r.get('/', (_req, res) => {
-    res.json({ puntos: db.prepare(`${SELECT} ORDER BY p.id`).all().map(aJson) });
+  r.get('/', async (_req, res) => {
+    res.json({ puntos: (await db.todos(`${SELECT} ORDER BY p.id`)).map(aJson) });
   });
 
-  r.post('/', sesion, (req, res) => {
+  r.post('/', sesion, async (req, res) => {
     const nombre = String(req.body?.nombre ?? '').trim();
     const acepta = String(req.body?.acepta ?? '').trim() || 'Reciclables';
     const lat = Number(req.body?.lat);
@@ -32,18 +32,21 @@ export function rutasPuntos(db, secreto) {
     if (!Number.isFinite(lat) || lat < -90 || lat > 90 || !Number.isFinite(lng) || lng < -180 || lng > 180) {
       throw new ErrorApi(400, 'Coordenadas no válidas.');
     }
-    const { lastInsertRowid } = db
-      .prepare('INSERT INTO puntos (nombre, acepta, lat, lng, creado_por) VALUES (?, ?, ?, ?, ?)')
-      .run(nombre, acepta, lat, lng, req.usuarioId);
-    res.status(201).json({ punto: aJson(db.prepare(`${SELECT} WHERE p.id = ?`).get(lastInsertRowid)) });
+    const { lastInsertRowid } = await db.ejecutar(
+      'INSERT INTO puntos (nombre, acepta, lat, lng, creado_por) VALUES (?, ?, ?, ?, ?)',
+      nombre, acepta, lat, lng, req.usuarioId
+    );
+    res.status(201).json({ punto: aJson(await db.uno(`${SELECT} WHERE p.id = ?`, lastInsertRowid)) });
   });
 
   // Solo quien creó el punto puede borrarlo (los puntos iniciales no tienen dueño).
-  r.delete('/:id', sesion, (req, res) => {
-    const punto = db.prepare('SELECT * FROM puntos WHERE id = ?').get(Number(req.params.id));
+  r.delete('/:id', sesion, async (req, res) => {
+    const punto = await db.uno('SELECT * FROM puntos WHERE id = ?', Number(req.params.id) || 0);
     if (!punto) throw new ErrorApi(404, 'El punto no existe.');
-    if (punto.creado_por !== req.usuarioId) throw new ErrorApi(403, 'Solo quien creó el punto puede borrarlo.');
-    db.prepare('DELETE FROM puntos WHERE id = ?').run(punto.id);
+    if (punto.creado_por === null || Number(punto.creado_por) !== req.usuarioId) {
+      throw new ErrorApi(403, 'Solo quien creó el punto puede borrarlo.');
+    }
+    await db.ejecutar('DELETE FROM puntos WHERE id = ?', Number(punto.id));
     res.status(204).end();
   });
 

@@ -8,11 +8,18 @@ import { crearApp } from './app.js';
 try {
   process.loadEnvFile(fileURLToPath(new URL('../.env', import.meta.url)));
 } catch {
-  /* sin archivo .env: se usan las variables del sistema */
+  /* sin archivo .env: se usan las variables del sistema (así funciona en Render) */
 }
 
 const PUERTO = Number(process.env.PORT ?? 3000);
-const RUTA_DB = process.env.DB_PATH ?? fileURLToPath(new URL('../datos/ecoscan.db', import.meta.url));
+
+// Turso en la nube si está configurado; si no, un archivo SQLite local.
+const rutaLocal = (process.env.DB_PATH ?? fileURLToPath(new URL('../datos/ecoscan.db', import.meta.url))).replaceAll('\\', '/');
+const url = process.env.TURSO_DATABASE_URL || `file:${rutaLocal}`;
+const authToken = process.env.TURSO_AUTH_TOKEN || undefined;
+if (process.env.NODE_ENV === 'production' && url.startsWith('file:')) {
+  console.warn('⚠️  Publicado sin TURSO_DATABASE_URL: en hostings gratuitos el archivo local se borra al reiniciar y se pierden las cuentas.');
+}
 
 let secreto = process.env.JWT_SECRET;
 if (!secreto) {
@@ -24,11 +31,12 @@ if (!secreto) {
   console.warn('⚠️  JWT_SECRET no está definido: se usa uno temporal (las sesiones se cierran al reiniciar). Crea server/.env.');
 }
 
-const app = crearApp({ db: abrirBaseDatos(RUTA_DB), secreto });
+const db = await abrirBaseDatos({ url, authToken });
+const app = crearApp({ db, secreto });
 
 app.listen(PUERTO, '0.0.0.0', () => {
   console.log(`✅ API de EcoScan escuchando en el puerto ${PUERTO}`);
-  console.log(`   Base de datos: ${RUTA_DB}`);
+  console.log(`   Base de datos: ${url.startsWith('file:') ? rutaLocal : 'Turso (' + new URL(url).host + ')'}`);
   // Muestra las IP de la red local: el celular debe usar una de estas.
   for (const lista of Object.values(networkInterfaces())) {
     for (const red of lista ?? []) {

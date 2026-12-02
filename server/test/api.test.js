@@ -8,7 +8,7 @@ let servidor;
 let base;
 
 before(async () => {
-  const app = crearApp({ db: abrirBaseDatos(':memory:'), secreto: 'secreto-de-prueba' });
+  const app = crearApp({ db: await abrirBaseDatos({ url: ':memory:' }), secreto: 'secreto-de-prueba' });
   await new Promise((ok) => { servidor = app.listen(0, ok); });
   base = `http://127.0.0.1:${servidor.address().port}/api`;
 });

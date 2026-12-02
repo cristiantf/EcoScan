@@ -32,7 +32,7 @@ App móvil multiplataforma (Android, iOS y web) hecha con **React Native 0.88 + 
 │ src/lib      api, sesión, IA, ...  │ ─────▶ │  /api/auth      cuentas     │
 │ src/data     residuos, puntos      │  JSON  │  /api/registros progreso    │
 │ assets/modelo  MobileNet .tflite   │ ◀───── │  /api/puntos    mapa        │
-└────────────────────────────────────┘  JWT   │ SQLite (node:sqlite)        │
+└────────────────────────────────────┘  JWT   │ SQLite (archivo o Turso)    │
                                                └─────────────────────────────┘
 ```
 
@@ -134,6 +134,16 @@ EcoScan/
 └── BITACORA.md                  # Bitácora de errores
 ```
 
+## Publicar el servidor gratis (Render + Turso)
+
+El plan gratuito de Render borra los archivos del servidor al reiniciarse, así que la base de datos vive en **Turso** (SQLite en la nube, plan gratuito). El código es el mismo: `server/src/db.js` usa un archivo local o Turso según las variables de entorno.
+
+1. **Turso:** en [app.turso.tech](https://app.turso.tech) crea una base llamada `ecoscan` y genera un token. Copia la URL (`libsql://ecoscan-....turso.io`) y el token.
+2. **Render:** en [dashboard.render.com](https://dashboard.render.com) → **New → Blueprint** → elige este repositorio. Render lee [render.yaml](render.yaml) y pide `TURSO_DATABASE_URL` y `TURSO_AUTH_TOKEN`; `JWT_SECRET` lo genera solo.
+3. Al terminar, la API queda en `https://ecoscan-api.onrender.com` (o el nombre que asigne Render). Comprueba `.../api/salud` → `{"ok":true}`.
+
+> **Plan gratuito de Render:** el servidor se duerme tras 15 minutos sin uso y la primera petición después tarda unos 30–60 s en despertarlo.
+
 ## Compilar el APK con EAS
 
 ```bash
@@ -145,7 +155,7 @@ npx eas-cli@latest build -p android --profile preview
   ```bash
   npx eas-cli@latest env:create --name EXPO_PUBLIC_API_URL --value http://192.168.1.14:3000 --environment preview --visibility plaintext
   ```
-  Si la IP de tu PC cambia (otra red), hay que actualizarla y volver a compilar. Para usarlo desde cualquier red, publica el servidor (p. ej. en Render o Railway) y usa su dirección `https://`.
+  Con el servidor publicado en Render usa su dirección `https://...onrender.com`, que funciona desde cualquier red.
 - `usesCleartextTraffic` está activado en [app.json](app.json) para permitir `http://` hacia el servidor de la red local; si publicas el servidor con `https://`, puedes desactivarlo.
 
 ## Pendiente antes de entregar
