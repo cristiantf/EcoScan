@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía de uso EcoScan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: friendly, clear instructions for people who recycle
+   IDEA the illustrated instruction leaflet stuck on a recycling station, one step per panel
+   PICTURE real-looking phone mock-ups of each EcoScan screen beside every step
+   COLOUR white ground, EcoScan green #2E7D32 bands, container colours as accents
+   TYPE Nunito 800/900 display + Nunito Sans text
+   LAYOUT hero: title over a row of three phones; steps: text beside phone, stacking on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1610);--ink:light-dark(#142016,#e7efe6);--soft:light-dark(#4b5a4d,#a9b8aa);--line:light-dark(#dfe8dc,#253428);--band:light-dark(#eef6ea,#142018);--g:#2E7D32;--g2:#43A047;--gl:light-dark(#2E7D32,#7bd389)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Nunito,system-ui,sans-serif;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5.4vw,54px);font-weight:900}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:900}
+h3{font-size:21px;font-weight:800}
+p{margin:.5em 0}
+a{color:var(--gl)}
+.band{padding:clamp(32px,5vw,72px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{background:var(--g);color:#fff}
+.hero .wrap{display:grid;gap:28px}
+.hero p.lead{font-size:19px;max-width:40em;color:#e3f3e4}
+.brand{display:flex;align-items:center;gap:14px;font:900 22px Nunito,sans-serif}
+.brand svg{width:52px;height:52px;border-radius:14px;flex:none;box-shadow:0 0 0 2px #ffffff40}
+.trio{display:flex;gap:28px;justify-content:center;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 4px 18px}
+.trio figure{margin:0;scroll-snap-align:center;flex:none;text-align:center}
+.trio figcaption{margin-top:12px;font-weight:700;color:#e3f3e4}
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav .scroll{display:flex;gap:6px;padding:10px max(5vw,16px);max-width:1180px;margin:0 auto;overflow-x:auto}
+.nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:700;font-size:14px;padding:8px 12px;border-radius:999px}
+.nav a:hover,.nav a:focus-visible{background:var(--band);outline:none}
+.prep{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px;margin-top:22px}
+.prep div{border:1px solid var(--line);border-radius:16px;padding:18px 18px 14px;background:var(--bg)}
+.prep b{display:block;font:800 18px Nunito,sans-serif;margin-bottom:4px}
+.step{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,5vw,72px);align-items:center;max-width:1080px;margin:0 auto;padding:clamp(28px,4vw,56px) 0;border-top:1px solid var(--line)}
+.step:nth-of-type(even){grid-template-columns:auto minmax(0,1fr)}
+.step:nth-of-type(even) .txt{order:2}
+.num{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--g);color:#fff;font:900 19px Nunito,sans-serif;margin-bottom:12px}
+.txt ol,.txt ul{padding-left:1.2em;margin:.6em 0}
+.txt li{margin:.35em 0}
+.tip{margin-top:14px;padding:12px 14px;border-left:4px solid var(--g2);background:var(--band);border-radius:0 12px 12px 0;font-size:15.5px}
+/* ---------- phone mock-up (the app is light in both themes) ---------- */
+.phone{width:250px;height:520px;border-radius:36px;background:#15181a;padding:9px;box-shadow:0 18px 40px -18px #0009,inset 0 0 0 1.5px #3a3f44;position:relative;flex:none}
+.scr{width:100%;height:100%;border-radius:28px;overflow:hidden;background:#fff;color:#1f2a20;display:flex;flex-direction:column;font:13px/1.35 "Nunito Sans",system-ui,sans-serif;position:relative;color-scheme:light}
+.sb{height:24px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;font:700 11px system-ui;color:#1f2a20;flex:none}
+.sb.dk{color:#fff}
+.hdr{background:var(--g);color:#fff;font:800 15px Nunito,sans-serif;padding:10px 14px;flex:none}
+.body{flex:1;overflow:hidden;position:relative}
+.pad{padding:12px;display:flex;flex-direction:column;gap:9px}
+.tb{height:50px;border-top:1px solid #e6ece4;display:flex;flex:none;background:#fff}
+.tb span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;color:#8a948b;gap:2px}
+.tb span.on{color:var(--g);font-weight:700}
+.tb svg{width:19px;height:19px}
+.in{border:1px solid #c8e6c9;border-radius:10px;padding:9px 11px;color:#7b867c;background:#fff;font-size:12.5px}
+.btn{background:var(--g);color:#fff;border-radius:10px;padding:10px;text-align:center;font-weight:800}
+.lnk{color:var(--g);text-align:center;font-weight:700;font-size:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.opt{border:2px solid;border-radius:10px;padding:7px 4px;text-align:center;font-size:11px;line-height:1.2}
+.opt i{display:block;font-style:normal;font-size:20px}
+.opt.sug{border-width:3px}
+.opt small{display:block;color:var(--g);font-weight:800;font-size:9px;margin-top:2px}
+.ia{border:2px solid #F5B700;border-radius:10px;padding:8px 9px;font-size:12px;background:#fff}
+.ia em{display:block;font-style:normal;color:#6d776e;font-size:10.5px;margin-top:2px}
+.photo{height:118px;border-radius:12px;overflow:hidden;flex:none}
+.card{border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;text-align:center}
+.pts{font:900 20px Nunito,sans-serif;color:var(--g)}
+.pin{position:absolute;transform:translate(-50%,-100%)}
+.mapcard{position:absolute;left:10px;right:10px;bottom:10px;background:#fff;border-radius:12px;padding:9px 11px;box-shadow:0 4px 14px #0003;font-size:11.5px}
+.mapcard b{color:var(--g);font-size:12.5px;display:block}
+.fab{position:absolute;top:10px;right:10px;background:var(--g);color:#fff;border-radius:20px;padding:6px 11px;font-weight:800;font-size:11.5px;box-shadow:0 3px 8px #0004}
+.modal{position:absolute;inset:0;background:#0008;display:grid;place-items:center;padding:14px}
+.modal .box{background:#fff;border-radius:14px;padding:13px;display:flex;flex-direction:column;gap:8px;width:100%}
+.modal h4{margin:0;color:var(--g);font:900 14px Nunito,sans-serif}
+.row2{display:flex;gap:7px}.row2>*{flex:1}
+.ghost{border:1.5px solid var(--g);color:var(--g);border-radius:10px;padding:8px;text-align:center;font-weight:800}
+.sum{background:var(--g);color:#fff;text-align:center;padding:12px 10px 14px}
+.sum b{display:block;font:900 34px Nunito,sans-serif;line-height:1.05}
+.mini{background:#fff;border-radius:10px;padding:9px;box-shadow:0 1px 4px #0002;display:flex;flex-direction:column;gap:5px}
+.mini h5{margin:0;color:var(--g);font:900 12px Nunito,sans-serif}
+.bar{height:9px;border-radius:5px;background:#e0e0e0;overflow:hidden}.bar i{display:block;height:100%;background:#43A047}
+.chips{display:flex;flex-wrap:wrap;gap:4px}.chips span{border:1.5px solid;border-radius:12px;padding:1px 7px;font-size:10px}
+.li{display:flex;align-items:center;gap:8px;background:#fff;border-radius:10px;padding:6px;box-shadow:0 1px 4px #0002;font-size:11px}
+.li .th{width:34px;height:34px;border-radius:7px;display:grid;place-items:center;font-size:17px;flex:none}
+.li b{display:block;font-size:12px}.li small{color:#7b867c}.li .p{margin-left:auto;color:var(--g);font-weight:900;font-size:13px}
+.hist{background:#f6f8f5}
+/* ---------- reference tables ---------- */
+.ref{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+table{width:100%;border-collapse:collapse;font-size:15.5px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:800;color:var(--soft);font-size:14px}
+td.n{text-align:right;font-weight:800;white-space:nowrap}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:8px}
+.lv{display:flex;flex-direction:column;gap:10px}
+.lv div{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.lv b{font:800 17px Nunito,sans-serif}.lv span{color:var(--soft);white-space:nowrap;font-weight:700}
+details{border-bottom:1px solid var(--line);padding:4px 0}
+summary{cursor:pointer;font:800 18px Nunito,sans-serif;padding:12px 0;list-style-position:outside}
+summary:focus-visible{outline:2px solid var(--g2);outline-offset:4px;border-radius:6px}
+details p{margin:0 0 14px;max-width:62em}
+.faq{max-width:900px}
+footer{background:var(--band);color:var(--soft);font-size:14px}
+.note{color:var(--soft);font-size:14px}
+@media(max-width:760px){.step,.step:nth-of-type(even){grid-template-columns:minmax(0,1fr);justify-items:center}.step:nth-of-type(even) .txt{order:0}.txt{width:100%}.ref{grid-template-columns:minmax(0,1fr)}.trio{justify-content:flex-start}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 4px}}
+@media(prefers-reduced-motion:no-preference){.phone{transition:transform .3s}.step:hover .phone{transform:translateY(-4px) rotate(-.6deg)}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="wrap">
+    <div class="brand">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4CAF50"/><stop offset="1" stop-color="#1B5E20"/></linearGradient></defs><rect width="64" height="64" fill="url(#lg)"/><g stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"><path d="M13 23V13h10M41 13h10v10M13 41v10h10M51 41v10H41"/></g><path d="M22 42c0-12 8-20 21-21-1 13-9 21-21 21z" fill="#fff"/><path d="M24 40l15-15M19 45l5-5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M27 37l13-13" stroke="#2E7D32" stroke-width="1.6" stroke-linecap="round"/></svg>
+      EcoScan
+    </div>
+    <div>
+      <h1>Cómo usar EcoScan</h1>
+      <p class="lead">Fotografía un residuo, deja que la app te diga en qué contenedor va, gana eco-puntos y encuentra dónde reciclarlo. Esta guía te lleva por cada pantalla.</p>
+    </div>
+    <div class="trio" id="trio"></div>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Secciones"><div class="scroll">
+  <a href="#preparar">Antes de empezar</a><a href="#cuenta">Cuenta</a><a href="#escanear">Escanear</a><a href="#ia">Sugerencia IA</a><a href="#resultado">Resultado</a><a href="#mapa">Mapa</a><a href="#agregar">Agregar punto</a><a href="#historial">Historial</a><a href="#contenedores">Contenedores</a><a href="#ayuda">Ayuda</a>
+</div></nav>
+
+<section class="band" id="preparar">
+  <div class="wrap">
+    <h2>Antes de empezar</h2>
+    <div class="prep">
+      <div><b>Instala la app</b>Abre en tu Android el enlace del APK de EcoScan, descárgalo e instálalo. Si el teléfono lo pide, permite «instalar apps de origen desconocido».</div>
+      <div><b>Ten internet</b>Tu cuenta, tus puntos y el mapa se guardan en el servidor de EcoScan. Si la app estuvo un rato sin usarse, el primer inicio de sesión puede tardar hasta un minuto.</div>
+      <div><b>Acepta los permisos</b>La cámara sirve para fotografiar residuos y la ubicación para mostrarte los puntos de reciclaje cercanos. Puedes cambiarlos luego en Ajustes.</div>
+    </div>
+  </div>
+</section>
+
+<main class="band" style="padding-top:0">
+  <article class="step" id="cuenta">
+    <div class="txt">
+      <span class="num">1</span>
+      <h3>Crea tu cuenta o inicia sesión</h3>
+      <ol>
+        <li>Si es tu primera vez, toca <b>«¿No tienes cuenta? Regístrate»</b>.</li>
+        <li>Escribe tu nombre, tu correo y una contraseña de al menos 6 caracteres.</li>
+        <li>Toca <b>Crear cuenta</b>. La próxima vez solo usa <b>Entrar</b>.</li>
+      </ol>
+      <p>La sesión queda guardada de forma segura en tu celular, así que no tendrás que escribir la contraseña cada vez.</p>
+    </div>
+    <div class="phone" data-s="acceso"></div>
+  </article>
+
+  <article class="step" id="escanear">
+    <div class="txt">
+      <span class="num">2</span>
+      <h3>Fotografía el residuo</h3>
+      <ol>
+        <li>Abre la pestaña <b>Escanear</b>.</li>
+        <li>Coloca el residuo en el centro de la pantalla, con buena luz y sin otros objetos alrededor.</li>
+        <li>Toca el <b>botón redondo blanco</b> para tomar la foto.</li>
+      </ol>
+      <div class="tip">Una foto de cerca, con el objeto entero y un fondo liso, ayuda a que la IA acierte.</div>
+    </div>
+    <div class="phone" data-s="camara"></div>
+  </article>
+
+  <article class="step" id="ia">
+    <div class="txt">
+      <span class="num">3</span>
+      <h3>Confirma lo que sugiere la IA</h3>
+      <p>En unos segundos la app analiza la foto dentro de tu celular, sin enviarla a internet, y te propone un tipo de residuo con su porcentaje de confianza. La opción sugerida aparece primero y resaltada.</p>
+      <ul>
+        <li>Si es correcta, tócala.</li>
+        <li>Si no, elige el tipo correcto: <b>tú siempre decides</b>.</li>
+        <li>Si la IA no está segura, te pedirá que elijas tú.</li>
+      </ul>
+      <div class="tip">La IA reconoce bien botellas, cartones, frutas y aparatos electrónicos. No reconoce pilas ni latas de bebida: para esos, elige el tipo a mano.</div>
+    </div>
+    <div class="phone" data-s="sugerencia"></div>
+  </article>
+
+  <article class="step" id="resultado">
+    <div class="txt">
+      <span class="num">4</span>
+      <h3>Recibe el consejo y tus eco-puntos</h3>
+      <p>El celular vibra y ves en qué contenedor va el residuo, cómo prepararlo y cuántos eco-puntos ganaste. Los residuos peligrosos, como pilas y electrónicos, llevan un aviso en rojo.</p>
+      <p>Toca <b>Escanear otro</b> para seguir.</p>
+    </div>
+    <div class="phone" data-s="resultado"></div>
+  </article>
+
+  <article class="step" id="mapa">
+    <div class="txt">
+      <span class="num">5</span>
+      <h3>Encuentra dónde reciclar</h3>
+      <ol>
+        <li>Abre la pestaña <b>Mapa</b> y acepta el permiso de ubicación.</li>
+        <li>El punto azul eres tú; los marcadores verdes son puntos de reciclaje.</li>
+        <li>Abajo aparece el <b>más cercano</b>, con la distancia y lo que acepta.</li>
+        <li>Toca un marcador para ver su nombre y quién lo agregó.</li>
+      </ol>
+    </div>
+    <div class="phone" data-s="mapa"></div>
+  </article>
+
+  <article class="step" id="agregar">
+    <div class="txt">
+      <span class="num">6</span>
+      <h3>Agrega un punto de reciclaje</h3>
+      <p>¿Conoces una tienda, escuela o centro de acopio que recibe reciclables? Compártelo con toda la comunidad:</p>
+      <ol>
+        <li><b>Mantén presionado</b> el mapa en el lugar exacto, o toca <b>＋ Punto aquí</b> si estás allí.</li>
+        <li>Escribe el nombre y qué acepta.</li>
+        <li>Toca <b>Guardar</b>. Todos los usuarios lo verán.</li>
+      </ol>
+      <div class="tip">Tus puntos aparecen en azul. Para borrar uno, toca su burbuja: solo puedes borrar los que tú creaste.</div>
+    </div>
+    <div class="phone" data-s="agregar"></div>
+  </article>
+
+  <article class="step" id="historial">
+    <div class="txt">
+      <span class="num">7</span>
+      <h3>Revisa tu progreso</h3>
+      <p>La pestaña <b>Historial</b> muestra tus eco-puntos totales y tu nivel, la barra de la <b>meta semanal</b> (100 eco-puntos de lunes a domingo), cuántos residuos llevas de cada tipo y qué tan bien acertó la IA contigo.</p>
+      <ul>
+        <li>Desliza hacia abajo para actualizar.</li>
+        <li>Tu progreso está en tu cuenta: si cambias de celular, solo inicia sesión.</li>
+        <li>Abajo están <b>Borrar historial</b> y <b>Cerrar sesión</b>; ambos piden confirmación.</li>
+      </ul>
+    </div>
+    <div class="phone" data-s="historial"></div>
+  </article>
+</main>
+
+<section class="band" id="contenedores" style="background:var(--band)">
+  <div class="wrap">
+    <h2>Tipos de residuo y niveles</h2>
+    <p class="note">Los contenedores siguen la referencia de la norma NTE INEN 2841; tu municipio puede usar otros colores.</p>
+    <div class="ref" style="margin-top:18px">
+      <div class="scroll"><table>
+        <thead><tr><th>Residuo</th><th>Contenedor</th><th style="text-align:right">Eco-puntos</th></tr></thead>
+        <tbody id="tipos"></tbody>
+      </table></div>
+      <div>
+        <h3 style="margin-bottom:12px">Niveles</h3>
+        <div class="lv">
+          <div><b>Semilla verde</b><span>0 a 79</span></div>
+          <div><b>Reciclador activo</b><span>80 a 199</span></div>
+          <div><b>Guardián del planeta</b><span>200 o más</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="ayuda">
+  <div class="wrap faq">
+    <h2 style="margin-bottom:10px">Preguntas frecuentes</h2>
+    <details open><summary>La app dice «No se pudo conectar con el servidor»</summary><p>Revisa que tengas internet. El servidor gratuito se duerme cuando nadie lo usa: espera un minuto y vuelve a intentarlo. Mientras tanto, Historial muestra tu última copia guardada.</p></details>
+    <details><summary>La IA nunca me sugiere nada</summary><p>La sugerencia solo funciona en la app instalada (APK). Si estás probando con Expo Go o en el navegador, todo funciona menos la IA. También puede no sugerir nada si la foto está oscura o el objeto no es reconocible: elige el tipo tú.</p></details>
+    <details><summary>La cámara se ve negra o el mapa no me ubica</summary><p>Negaste el permiso. En la pantalla verás un botón <b>Abrir Ajustes</b>; actívalo ahí. Para el mapa, enciende también el GPS.</p></details>
+    <details><summary>No puedo borrar un punto del mapa</summary><p>Solo quien creó un punto puede borrarlo. Los puntos iniciales de la app no se pueden borrar.</p></details>
+    <details><summary>En otro celular no veo mis fotos</summary><p>Las fotos se quedan en el teléfono donde las tomaste, para cuidar tu privacidad y tus datos. En otro dispositivo verás el ícono del tipo de residuo en su lugar; tus puntos sí están completos.</p></details>
+    <details><summary>Olvidé mi contraseña</summary><p>Por ahora la app no tiene recuperación de contraseña. Pide ayuda a quien administra EcoScan en tu institución.</p></details>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">EcoScan · App de reciclaje hecha con React Native y Expo. Las pantallas de esta guía muestran datos de ejemplo. Código y documentación técnica en <a href="https://github.com/cristiantf/EcoScan">github.com/cristiantf/EcoScan</a>.</div>
+</footer>
+
+<script>
+{
+const R=[
+ ['plastico','Plástico','🧴','#F5B700','Reciclables',10],
+ ['papel','Papel y cartón','📦','#1E88E5','Reciclables',8],
+ ['vidrio','Vidrio','🍾','#43A047','Reciclables',12],
+ ['metal','Metal','🥫','#78909C','Reciclables',10],
+ ['organico','Orgánico','🍌','#8D6E63','Orgánicos',5],
+ ['electronico','Electrónicos','📱','#6A1B9A','Peligrosos (RAEE)',20],
+ ['pilas','Pilas y baterías','🔋','#C62828','Peligrosos',15]];
+document.getElementById('tipos').innerHTML=R.map(r=>`<tr><td><span class="sw" style="background:${r[3]}"></span>${r[1]}</td><td>${r[4]}</td><td class="n">+${r[5]}</td></tr>`).join('');
+
+const ic={
+ cam:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 4 7.5 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.5L15 4H9zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z"/></svg>',
+ map:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="m15 5-6-2-6 2v16l6-2 6 2 6-2V3l-6 2zm0 13.7-6-2V5.3l6 2v11.4z"/></svg>',
+ leaf:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 3C9 3 4 9 4 16c0 1.4.3 2.9.8 4l1.5-1.2C8 13 12 9 17 7c-4 3-7.4 6.6-9.3 12.6C9.5 20.5 11 21 13 21c6 0 8-7 7-18z"/></svg>'};
+const tabs=on=>`<div class="tb">${[['cam','Escanear'],['map','Mapa'],['leaf','Historial']].map((t,i)=>`<span class="${i===on?'on':''}">${ic[t[0]]}${t[1]}</span>`).join('')}</div>`;
+const sb=(dk)=>`<div class="sb${dk?' dk':''}"><span>9:41</span><span>●●● 5G ▮</span></div>`;
+const hdr=t=>`<div class="hdr">${t}</div>`;
+const bottle=(bg)=>`<svg viewBox="0 0 220 120" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"><rect width="220" height="120" fill="${bg}"/><ellipse cx="110" cy="112" rx="44" ry="6" fill="#0002"/><rect x="100" y="8" width="20" height="12" rx="3" fill="#1565C0"/><path d="M98 20h24l4 14c8 6 12 12 12 22v48c0 5-4 8-8 8H90c-4 0-8-3-8-8V56c0-10 4-16 12-22z" fill="#b3e0f7"/><path d="M98 20h24l4 14c8 6 12 12 12 22v48c0 5-4 8-8 8h-8V56c0-12-6-18-14-22z" fill="#8fd0ef"/><rect x="82" y="62" width="56" height="22" fill="#2E7D32"/><path d="M90 40c-2 6-3 30-2 58" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/></svg>`;
+const map=`<svg viewBox="0 0 232 380" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"><rect width="232" height="380" fill="#e9efe4"/><path d="M-10 60C60 40 90 120 150 110S240 60 250 80V0H-10z" fill="#aad3ef"/><g fill="#dde6d6">${Array.from({length:20},(_,i)=>`<rect x="${12+(i%4)*56}" y="${130+Math.floor(i/4)*48}" width="44" height="36" rx="4"/>`).join('')}</g><g stroke="#fff" stroke-width="7"><path d="M0 124h232M0 172h232M0 220h232M0 268h232M0 316h232M62 110v270M118 110v270M174 110v270"/></g><path d="M-10 290 240 150" stroke="#ffe08a" stroke-width="9"/><rect x="128" y="226" width="40" height="34" rx="4" fill="#c8e6c9"/></svg>`;
+const pin=(x,y,c)=>`<svg class="pin" style="left:${x}px;top:${y}px" width="22" height="30" viewBox="0 0 22 30"><path d="M11 29C4 19 1 15 1 10a10 10 0 0 1 20 0c0 5-3 9-10 19z" fill="${c}" stroke="#fff" stroke-width="1.5"/><circle cx="11" cy="10" r="3.6" fill="#fff"/></svg>`;
+const me=`<span style="position:absolute;left:100px;top:196px;width:16px;height:16px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 7px #1a73e833"></span>`;
+const opts=sug=>`<div class="grid2">${R.map(r=>`<div class="opt${r[0]===sug?' sug':''}" style="border-color:${r[3]};${r[0]===sug?`background:${r[3]}33`:''}"><i>${r[2]}</i>${r[1]}${r[0]===sug?'<small>Sugerido por IA</small>':''}</div>`).join('')}</div>`;
+const ordered=[R[0],...R.slice(1)];
+
+const S={
+ acceso:`${sb()}<div class="body" style="background:#F1F8E9"><div class="pad" style="padding:18px 16px;gap:10px;height:100%;justify-content:center">
+   <div style="align-self:center;width:64px;height:64px;border-radius:16px;overflow:hidden">${document.querySelector('.brand svg').outerHTML.replace('aria-hidden="true"','width="64" height="64" aria-hidden="true"').replace('id="lg"','id="lg2"').replace('url(#lg)','url(#lg2)')}</div>
+   <div style="text-align:center;font:900 24px Nunito,sans-serif;color:#2E7D32">EcoScan</div>
+   <div style="text-align:center;color:#555;font-size:12px">Crea tu cuenta para guardar tu progreso</div>
+   <div class="in">Ana Quiñónez</div><div class="in">ana@correo.com</div><div class="in">••••••••</div>
+   <div class="btn">Crear cuenta</div><div class="lnk">¿Ya tienes cuenta? Inicia sesión</div></div></div>`,
+ camara:`<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#5d6b60,#1b211c 75%)"></div>${sb(1)}<div class="body"><div style="position:absolute;left:46px;right:46px;top:70px;height:250px">${bottle('transparent')}</div>
+   <div style="position:absolute;left:30px;right:30px;top:52px;height:290px;border:2px solid #fff6;border-radius:18px"></div>
+   <div style="position:absolute;left:50%;bottom:26px;width:62px;height:62px;margin-left:-31px;border-radius:50%;background:#fff;border:5px solid #2E7D32"></div></div>${tabs(0)}`,
+ sugerencia:`${sb()}${hdr('Escanear')}<div class="body"><div class="pad"><div class="photo">${bottle('#eef3ea')}</div>
+   <div class="ia">🤖 La IA sugiere: <b>🧴 Plástico</b> (82 %)<em>Detectó: water bottle. Confírmalo o elige otro tipo.</em></div>
+   <b style="font:900 14px Nunito,sans-serif">¿Qué tipo de residuo es?</b>${opts('plastico')}</div></div>${tabs(0)}`,
+ resultado:`${sb()}${hdr('Escanear')}<div class="body"><div class="pad"><div class="photo">${bottle('#eef3ea')}</div>
+   <div class="card" style="background:#F5B70022"><b style="font:900 17px Nunito,sans-serif">🧴 Plástico</b><span>Va en: Reciclables</span><span>Enjuaga la botella, aplástala y colócale la tapa.</span><span class="pts">+10 eco-puntos</span><div class="btn">Escanear otro</div></div></div></div>${tabs(0)}`,
+ mapa:`${sb()}${hdr('Mapa')}<div class="body">${map}${pin(150,178,'#2e9e44')}${pin(60,256,'#2e9e44')}${pin(186,300,'#2e9e44')}${pin(148,238,'#1e66d0')}${me}
+   <div class="fab">＋ Punto aquí</div><div class="mapcard"><b>Más cercano: Punto Verde Malecón</b>0.4 km · Plástico, vidrio, metal<div style="color:#888;font-size:10px;margin-top:3px">Mantén presionado el mapa para agregar un punto. Azul = tus puntos</div></div></div>${tabs(1)}`,
+ agregar:`${sb()}${hdr('Mapa')}<div class="body">${map}${pin(150,178,'#2e9e44')}${pin(60,256,'#2e9e44')}${me}
+   <div class="modal"><div class="box"><h4>Nuevo punto de reciclaje</h4><span style="color:#666;font-size:11px">📍 0.96312, -79.65104</span><div class="in" style="color:#1f2a20">Tienda Don Pepe</div><div class="in" style="color:#1f2a20">Pilas, plástico</div><span style="color:#888;font-size:10px">Todos los usuarios de EcoScan verán este punto.</span><div class="row2"><div class="ghost">Cancelar</div><div class="btn">Guardar</div></div></div></div></div>${tabs(1)}`,
+ historial:`${sb()}${hdr('Historial')}<div class="body hist"><div class="sum">Hola, Ana 👋<b>128</b>eco-puntos · 🌿 Reciclador activo</div><div class="pad">
+   <div class="mini"><h5>Meta semanal</h5><div class="bar"><i style="width:62%"></i></div><small style="color:#777">62 / 100 eco-puntos esta semana</small></div>
+   <div class="mini"><h5>Residuos por tipo</h5><div class="chips"><span style="border-color:#F5B700">🧴 Plástico: 6</span><span style="border-color:#1E88E5">📦 Papel: 4</span><span style="border-color:#43A047">🍾 Vidrio: 2</span></div></div>
+   <div class="mini"><h5>🤖 Precisión de la IA</h5><small style="color:#777">Acertó 9 de 11 sugerencias (82 %)</small></div>
+   <div class="li"><span class="th" style="background:#F5B70033">🧴</span><span><b>Plástico</b><small>2/12/2026, 10:24</small></span><span class="p">+10</span></div>
+   <div class="li"><span class="th" style="background:#1E88E533">📦</span><span><b>Papel y cartón</b><small>1/12/2026, 17:05</small></span><span class="p">+8</span></div></div></div>${tabs(2)}`};
+
+for(const el of document.querySelectorAll('.phone[data-s]')){
+  el.innerHTML=`<div class="scr">${S[el.dataset.s]}</div>`;
+  el.setAttribute('role','img');
+  el.setAttribute('aria-label','Pantalla de EcoScan: '+el.dataset.s);
+}
+const trio=[['camara','Toma la foto'],['sugerencia','La IA sugiere'],['resultado','Ganas eco-puntos']];
+document.getElementById('trio').innerHTML=trio.map(t=>`<figure><div class="phone" role="img" aria-label="Pantalla ${t[1]}"><div class="scr">${S[t[0]]}</div></div><figcaption>${t[1]}</figcaption></figure>`).join('');
+}
+</script>
+</body>
+</html>

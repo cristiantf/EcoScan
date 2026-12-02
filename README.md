@@ -6,6 +6,12 @@ App móvil multiplataforma (Android, iOS y web) hecha con **React Native 0.88 + 
 
 **Logo:** una hoja (*Eco*) dentro del marco de enfoque de una cámara (*Scan*), sobre un degradado de los verdes de la app. Se genera con `python scripts/generar-logo.py assets/images assets` (requiere Pillow).
 
+## Documentación
+
+- [Guía de uso gráfica](docs/guia-de-uso.html): cómo usar cada pantalla, para usuarios finales (ábrela en el navegador).
+- [Documentación técnica](docs/documentacion-tecnica.md): arquitectura, API, base de datos, IA, despliegue.
+- [Guía del curso](docs/guia-del-curso.md): guía de investigación y aprendizaje autónomo actualizada.
+
 ## Funcionalidades
 
 | Pantalla | Qué hace | Tecnología |
@@ -162,4 +168,4 @@ npx eas-cli@latest build -p android --profile preview
 
 - [ ] Agregar desde la app puntos de reciclaje reales de tu ciudad (los 3 iniciales son de ejemplo).
 - [ ] Ajustar el campo `contenedor` en [src/data/residuos.ts](src/data/residuos.ts) según la ordenanza de tu cantón.
-- [ ] Capturas de las pantallas en el celular y video (máx. 3 min).
+- [ ] Capturas reales de las pantallas (la guía de uso usa ilustraciones) en el celular y video (máx. 3 min).
