@@ -26,3 +26,10 @@
 | El QR no conecta | Redes distintas o firewall | `npx expo start --tunnel` |
 
 > Agrega aquí los errores que encuentres al probar en tu celular.
+
+## 13. El APK se cierra al abrir: `Failed to create an instance of class androidx.work.impl.WorkDatabase`
+
+- **Síntoma:** al instalar el APK de *preview*, Android muestra `RuntimeException: Unable to get provider androidx.startup.InitializationProvider ... WorkDatabase` y la app se cierra.
+- **Causa:** en SDK 58 la compilación *release* pasa por **R8** (`minifyReleaseWithR8`), que elimina la clase `WorkDatabase_Impl` de WorkManager (la usa `react-native-maps`). Room no la encuentra al arrancar.
+- **Solución:** en `app.json`, plugin `expo-build-properties`: `enableMinifyInReleaseBuilds: false` (y reglas `-keep` de respaldo en `extraProguardRules`). Se recompila el APK.
+- **Aprendizaje:** probar siempre el APK de *release* en un celular real; Expo Go y el modo desarrollo no aplican R8.
